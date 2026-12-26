@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOVA CORE">
+<meta name="theme-color" content="#04040a">
+<title>NOVA CORE</title>
+<style>
+  :root {
+    --bg: #04040a;
+    --panel: rgba(14, 16, 30, 0.90);
+    --border: rgba(120, 150, 255, 0.16);
+    --cyan: #38f3ff;
+    --violet: #a855f7;
+    --pink: #ff3cac;
+    --gold: #ffbe0b;
+    --green: #34d399;
+    --text: #eef2ff;
+    --muted: #8b95b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    touch-action: manipulation;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 50% 26%, rgba(56, 243, 255, 0.11), transparent 46%),
+      radial-gradient(circle at 15% 12%, rgba(168, 85, 247, 0.12), transparent 40%),
+      radial-gradient(circle at 86% 36%, rgba(255, 60, 172, 0.08), transparent 40%),
+      #04040a;
+    transition: background 0.35s ease;
+  }
+
+  body.overdrive {
+    background:
+      radial-gradient(circle at 50% 26%, rgba(255, 60, 172, 0.25), transparent 50%),
+      radial-gradient(circle at 50% 26%, rgba(255, 190, 11, 0.16), transparent 65%),
+      #09030d;
+  }
+
+  body.frenzy {
+    background:
+      radial-gradient(circle at 50% 26%, rgba(255, 190, 11, 0.24), transparent 52%),
+      radial-gradient(circle at 20% 20%, rgba(255, 100, 30, 0.16), transparent 48%),
+      #0a0603;
+  }
+
+  #fx {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  .app {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: max(0px, env(safe-area-inset-bottom));
+  }
+
+  /* HUD */
+  .hud {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 4px 14px 4px;
+    gap: 8px;
+  }
+
+  .stats {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .energy-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  #energy {
+    font-size: clamp(27px, 7.6vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(90deg, #fff, var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.05;
+  }
+
+  body.overdrive #energy, body.frenzy #energy {
+    background: linear-gradient(90deg, #fff8dc, var(--gold), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .unit {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .substats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .substats strong { color: #e2e8ff; font-weight: 700; }
+  .dm-pill strong { color: #d8b4fe; }
+  .ach-pill strong { color: #fde68a; }
+
+  .hud-actions {
+    display: flex;
+    gap: 6px;
+    padding-top: 2px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.055);
+    color: var(--text);
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* Active Buff Pills */
+  .buffs {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    min-height: 20px;
+    padding: 0 14px;
+    flex-wrap: wrap;
+  }
+
+  .buff-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-variant-numeric: tabular-nums;
+    background: rgba(255, 190, 11, 0.16);
+    border: 1px solid rgba(255, 190, 11, 0.45);
+    color: #fde68a;
+  }
+
+  .buff-pill.storm {
+    background: rgba(168, 85, 247, 0.22);
+    border-color: rgba(192, 132, 252, 0.55);
+    color: #f3e8ff;
+  }
+
+  .buff-pill.combo {
+    background: rgba(56, 243, 255, 0.14);
+    border-color: rgba(56, 243, 255, 0.4);
+    color: #cffafe;
+  }
+
+  /* Stage */
+  .stage {
+    position: relative;
+    flex: 0 0 34%;
+    min-height: 196px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 2px 16px 8px;
+    overflow: hidden;
+  }
+
+  .core-wrap {
+    position: relative;
+    width: 158px;
+    height: 158px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .ring-1 {
+    inset: -11px;
+    border: 1.5px dashed rgba(56, 243, 255, 0.28);
+    animation: spin 18s linear infinite;
+  }
+
+  .ring-2 {
+    inset: 2px;
+    border: 1px solid rgba(168, 85, 247, 0.36);
+    border-top-color: var(--cyan);
+    animation: spinRev 7s linear infinite;
+  }
+
+  body.overdrive .ring-1, body.frenzy .ring-1 {
+    border-color: rgba(255, 190, 11, 0.6);
+    animation-duration: 3.2s;
+  }
+
+  body.overdrive .ring-2, body.frenzy .ring-2 {
+    border-top-color: var(--gold);
+    border-color: rgba(255, 60, 172, 0.55);
+    animation-duration: 1.6s;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes spinRev { to { transform: rotate(-360deg); } }
+
+  #core {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    background: radial-gradient(circle at 34% 30%, #ffffff 0%, #99fbff 18%, #22d3ee 42%, #4f46e5 74%, #1e1b4b 100%);
+    box-shadow:
+      0 0 26px rgba(56, 243, 255, 0.55),
+      0 0 60px rgba(109, 40, 217, 0.42),
+      inset 0 0 20px rgba(255, 255, 255, 0.5);
+    transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    color: rgba(5, 8, 22, 0.88);
+    z-index: 5;
+  }
+
+  #core::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.32);
+    pointer-events: none;
+  }
+
+  body.overdrive #core {
+    background: radial-gradient(circle at 34% 30%, #fffdf0 0%, #ffe066 20%, #ff3cac 54%, #7c3aed 82%, #2e1065 100%);
+    box-shadow:
+      0 0 36px rgba(255, 190, 11, 0.82),
+      0 0 78px rgba(255, 60, 172, 0.65),
+      inset 0 0 24px rgba(255, 255, 255, 0.7);
+  }
+
+  body.frenzy #core {
+    box-shadow:
+      0 0 42px rgba(255, 190, 11, 0.85),
+      0 0 88px rgba(255, 120, 0, 0.55),
+      inset 0 0 24px rgba(255, 255, 255, 0.65);
+  }
+
+  #core.pop { transform: scale(0.90); }
+
+  .core-label {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    opacity: 0.78;
+    text-transform: uppercase;
+  }
+
+  .core-power {
+    font-size: 17px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+
+  /* Drifting Meteor */
+  .meteor {
+    position: fixed;
+    z-index: 45;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    background: radial-gradient(circle at 35% 35%, #fffef0, #ffd166 45%, #ff6b00 100%);
+    box-shadow: 0 0 22px #ffbe0b, 0 0 44px rgba(255, 115, 0, 0.65);
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    animation: pulseMeteor 0.65s ease-in-out infinite alternate;
+  }
+
+  .meteor.violet {
+    background: radial-gradient(circle at 35% 35%, #fff, #e879f9 45%, #7c3aed 100%);
+    box-shadow: 0 0 22px #c084fc, 0 0 44px rgba(168, 85, 247, 0.7);
+  }
+
+  @keyframes pulseMeteor {
+    from { transform: scale(0.94); }
+    to { transform: scale(1.08); }
+  }
+
+  /* Overdrive bar */
+  .overdrive-box {
+    width: min(260px, 78vw);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .od-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  body.overdrive .od-meta { color: var(--gold); }
+
+  .od-track {
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .od-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
+    transition: width 0.08s linear;
+  }
+
+  body.overdrive .od-fill {
+    background: linear-gradient(90deg, var(--pink), var(--gold));
+    box-shadow: 0 0 12px var(--gold);
+  }
+
+  /* Bottom Sheet */
+  .sheet {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    border-radius: 22px 22px 0 0;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    overflow: hidden;
+  }
+
+  .tabs {
+    display: flex;
+    padding: 9px 10px 6px;
+    gap: 5px;
+  }
+
+  .tab {
+    position: relative;
+    flex: 1;
+    padding: 8px 4px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .tab.active {
+    background: rgba(56, 243, 255, 0.14);
+    border-color: rgba(56, 243, 255, 0.36);
+    color: #fff;
+  }
+
+  .tab .dot {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+    display: none;
+  }
+
+  .tab .dot.show { display: block; }
+
+  .buy-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 12px 8px;
+    gap: 6px;
+  }
+
+  .auto-btn {
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .auto-btn.on {
+    background: rgba(52, 211, 153, 0.2);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+  }
+
+  .mult-group {
+    display: flex;
+    gap: 5px;
+  }
+
+  .mult-btn {
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .mult-btn.active {
+    background: rgba(168, 85, 247, 0.28);
+    border-color: rgba(168, 85, 247, 0.65);
+    color: #fff;
+  }
+
+  .list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 11px max(20px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 11px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    background: rgba(255, 255, 255, 0.032);
+    transition: transform 0.08s ease, border-color 0.15s ease;
+  }
+
+  .card.affordable {
+    border-color: rgba(56, 243, 255, 0.36);
+    background: linear-gradient(135deg, rgba(56, 243, 255, 0.085), rgba(168, 85, 247, 0.06));
+  }
+
+  .card.done {
+    border-color: rgba(52, 211, 153, 0.34);
+    background: rgba(52, 211, 153, 0.07);
+  }
+
+  .card:active.affordable { transform: scale(0.985); }
+
+  .card-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+
+  .card-text { min-width: 0; flex: 1; }
+
+  .card-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .count-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(56, 243, 255, 0.15);
+    color: var(--cyan);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mult-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: rgba(255, 190, 11, 0.16);
+    color: #fde68a;
+  }
+
+  .card-desc {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ms-bar {
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    margin-top: 5px;
+  }
+
+  .ms-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--gold));
+    border-radius: 99px;
+  }
+
+  .buy-btn {
+    flex-shrink: 0;
+    min-width: 82px;
+    padding: 9px 9px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.055);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    line-height: 1.15;
+  }
+
+  .buy-btn.can {
+    background: linear-gradient(135deg, #06b6d4, #6366f1);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.26);
+  }
+
+  .buy-btn.dm-can {
+    background: linear-gradient(135deg, #9333ea, #ec4899);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #fff;
+  }
+
+  .buy-btn small {
+    display: block;
+    font-size: 9.5px;
+    font-weight: 700;
+    opacity: 0.88;
+    margin-top: 2px;
+  }
+
+  /* Prestige */
+  .prestige-hero {
+    padding: 14px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(168, 85, 247, 0.18), rgba(255, 60, 172, 0.12));
+    border: 1px solid rgba(192, 132, 252, 0.36);
+    text-align: center;
+  }
+
+  .prestige-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #f3e8ff;
+    letter-spacing: 0.04em;
+  }
+
+  .prestige-sub {
+    font-size: 11.5px;
+    color: #cbd5e1;
+    margin: 5px 0 11px;
+    line-height: 1.4;
+  }
+
+  .prestige-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .p-box {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 11px;
+    padding: 8px 6px;
+  }
+
+  .p-box .lbl {
+    font-size: 9.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .p-box .val {
+    font-size: 15px;
+    font-weight: 800;
+    color: #e9d5ff;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nova-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .nova-btn.ready {
+    color: #fff;
+    background: linear-gradient(90deg, #9333ea, #ec4899, #f59e0b);
+    box-shadow: 0 6px 22px rgba(236, 72, 153, 0.38);
+  }
+
+  .section-lbl {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 6px 4px 0;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 24px 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-90px);
+    background: rgba(16, 20, 40, 0.96);
+    border: 1px solid rgba(56, 243, 255, 0.45);
+    color: #fff;
+    padding: 9px 15px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 80;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    white-space: nowrap;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .modal-bg.open { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 380px;
+    background: #101426;
+    border: 1px solid rgba(120, 150, 255, 0.25);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .modal h3 {
+    margin: 0;
+    font-size: 17px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .m-stats {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.55;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m-textarea {
+    width: 100%;
+    height: 76px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #070a14;
+    color: #dbeafe;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    padding: 8px;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .m-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .m-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .m-btn.primary {
+    background: linear-gradient(135deg, #06b6d4, #6366f1);
+    border-color: transparent;
+  }
+
+  .m-btn.danger {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <h3>
+      <span>⚙ NOVA CORE</span>
+      <button class="icon-btn" id="close-modal">✕</button>
+    </h3>
+    <div class="m-stats" id="modal-stats"></div>
+    <textarea class="m-textarea" id="save-box" placeholder="Exported save code appears here, or paste a save code to import..."></textarea>
+    <div class="m-row">
+      <button class="m-btn primary" id="export-btn">Export Save</button>
+      <button class="m-btn" id="import-btn">Import Save</button>
+    </div>
+    <div class="m-row">
+      <button class="m-btn danger" id="wipe-btn">Reset All Progress</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <header class="hud">
+    <div class="stats">
+      <div class="energy-row">
+        <div id="energy">0</div>
+        <div class="unit">Energy</div>
+      </div>
+      <div class="substats">
+        <span><strong id="eps">0</strong>/s</span>
+        <span>+<strong id="tapval">1</strong>/tap</span>
+        <span class="dm-pill">✦ <strong id="dm-count">0</strong> DM</span>
+        <span class="ach-pill">🏆 <strong id="ach-count">0/12</strong></span>
+      </div>
+    </div>
+    <div class="hud-actions">
+      <button class="icon-btn" id="sound-btn" aria-label="Toggle Sound">🔊</button>
+      <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <div class="buffs" id="buffs"></div>
+
+  <section class="stage">
+    <div class="core-wrap">
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+      <button id="core" aria-label="Tap Nova Core">
+        <span class="core-label" id="core-label">TAP CORE</span>
+        <span class="core-power" id="core-power">+1</span>
+      </button>
+    </div>
+    <div class="overdrive-box">
+      <div class="od-meta">
+        <span id="od-label">OVERDRIVE</span>
+        <span id="od-pct">0%</span>
+      </div>
+      <div class="od-track"><div class="od-fill" id="od-fill"></div></div>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <div class="tabs">
+      <button class="tab active" data-tab="gen">Build<span class="dot" id="dot-gen"></span></button>
+      <button class="tab" data-tab="upg">Upgrades<span class="dot" id="dot-upg"></span></button>
+      <button class="tab" data-tab="ach">Achieve<span class="dot" id="dot-ach"></span></button>
+      <button class="tab" data-tab="pre">Nova<span class="dot" id="dot-pre"></span></button>
+    </div>
+    <div class="buy-bar" id="buy-bar">
+      <button class="auto-btn" id="auto-btn" style="display:none">AUTO: OFF</button>
+      <span id="buy-hint" style="font-size:11px;color:var(--muted)">Hit 10 / 25 / 50 for ×2 boost</span>
+      <div class="mult-group">
+        <button class="mult-btn active" data-mult="1">x1</button>
+        <button class="mult-btn" data-mult="10">x10</button>
+        <button class="mult-btn" data-mult="max">MAX</button>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Generate crisp 180x180 PNG apple-touch-icon so iOS Home Screen gets a real neon icon
+  function injectAppIcon() {
+    try {
+      const c = document.createElement('canvas');
+      c.width = c.height = 180;
+      const g = c.getContext('2d');
+      const bg = g.createRadialGradient(90, 82, 10, 90, 90, 120);
+      bg.addColorStop(0, '#162044');
+      bg.addColorStop(1, '#04040a');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, 180, 180);
+
+      g.strokeStyle = 'rgba(56,243,255,0.45)';
+      g.lineWidth = 3;
+      g.setLineDash([8, 8]);
+      g.beginPath(); g.arc(90, 90, 68, 0, Math.PI * 2); g.stroke();
+      g.setLineDash([]);
+
+      g.strokeStyle = 'rgba(168,85,247,0.7)';
+      g.lineWidth = 2.5;
+      g.beginPath(); g.arc(90, 90, 56, 0, Math.PI * 2); g.stroke();
+
+      const orb = g.createRadialGradient(74, 70, 6, 90, 90, 48);
+      orb.addColorStop(0, '#ffffff');
+      orb.addColorStop(0.25, '#8df8ff');
+      orb.addColorStop(0.6, '#22d3ee');
+      orb.addColorStop(0.88, '#4f46e5');
+      orb.addColorStop(1, '#1e1b4b');
+      g.fillStyle = orb;
+      g.shadowColor = '#38f3ff';
+      g.shadowBlur = 22;
+      g.beginPath(); g.arc(90, 90, 46, 0, Math.PI * 2); g.fill();
+      g.shadowBlur = 0;
+
+      const link = document.createElement('link');
+      link.rel = 'apple-touch-icon';
+      link.href = c.toDataURL('image/png');
+      document.head.appendChild(link);
+    } catch {}
+  }
+  injectAppIcon();
+
+  // Register Service Worker for offline Home Screen play (works when sw.js exists)
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  const SAVE_KEY = 'nova_core_v2';
+  const GROWTH = 1.15;
+  const PRESTIGE_BASE = 50000;
+  const MILESTONES = [10, 25, 50, 100, 200, 300];
+
+  const GENERATORS = [
+    { id: 'drone',   icon: '🛸', name: 'Pulse Drone',      baseCost: 15,       baseEps: 0.6 },
+    { id: 'solar',   icon: '☀️', name: 'Solar Siphon',     baseCost: 110,      baseEps: 4.5 },
+    { id: 'plasma',  icon: '⚡', name: 'Plasma Turbine',   baseCost: 750,      baseEps: 26 },
+    { id: 'dyson',   icon: '🪐', name: 'Dyson Mirror',     baseCost: 5200,     baseEps: 145 },
+    { id: 'neutron', icon: '🧲', name: 'Neutron Coil',     baseCost: 36000,    baseEps: 820 },
+    { id: 'well',    icon: '🌀', name: 'Singularity Well', baseCost: 260000,   baseEps: 4800 },
+    { id: 'lattice', icon: '⏳', name: 'Time Lattice',     baseCost: 1900000,  baseEps: 29000 },
+    { id: 'loom',    icon: '🌌', name: 'Multiverse Loom',  baseCost: 15000000, baseEps: 180000 },
+  ];
+
+  const UPGRADES = [
+    { id: 'tap1',    icon: '✨', name: 'Copper Coils',      cost: 50,        desc: 'Tap power ×2' },
+    { id: 'drone2',  icon: '🛸', name: 'Auto-Aim',          cost: 140,       desc: 'Pulse Drones ×2' },
+    { id: 'crit1',   icon: '💥', name: 'Lucky Sparks',      cost: 300,       desc: '+10% Crit chance (×5 tap)' },
+    { id: 'solar2',  icon: '☀️', name: 'Focus Lenses',      cost: 650,       desc: 'Solar Siphons ×2' },
+    { id: 'syn1',    icon: '🔗', name: 'Resonant Core',     cost: 1500,      desc: 'Taps gain +2% of base EPS' },
+    { id: 'od1',     icon: '🔥', name: 'Thermal Overclock', cost: 3200,      desc: 'Overdrive ×3→×5 & +3s' },
+    { id: 'plasma2', icon: '⚡', name: 'Magnetic Field',    cost: 4800,      desc: 'Plasma Turbines ×2' },
+    { id: 'tap2',    icon: '💎', name: 'Plasma Gloves',     cost: 9000,      desc: 'Tap power ×3' },
+    { id: 'crit2',   icon: '🌟', name: 'Quantum Crit',      cost: 16000,     desc: 'Crit ×10 & +8% chance' },
+    { id: 'dyson2',  icon: '🪐', name: 'Starlight Sync',    cost: 28000,     desc: 'Dyson Mirrors ×2' },
+    { id: 'syn2',    icon: '💠', name: 'Hyper-Tap',         cost: 65000,     desc: 'Taps gain +5% of base EPS' },
+    { id: 'neut2',   icon: '🧲', name: 'Spin Polarizer',    cost: 140000,    desc: 'Neutron Coils ×2' },
+    { id: 'all1',    icon: '⚛️', name: 'Zero-Point Valve',  cost: 320000,    desc: 'All output ×2' },
+    { id: 'well2',   icon: '🌀', name: 'Event Horizon',     cost: 950000,    desc: 'Singularity Wells ×2' },
+    { id: 'lat2',    icon: '⏳', name: 'Temporal Echo',     cost: 6000000,   desc: 'Time Lattices ×2' },
+    { id: 'crit3',   icon: '🌠', name: 'Solar Nova Crit',   cost: 18000000,  desc: 'Crit ×20 & +10% chance' },
+    { id: 'loom2',   icon: '🌌', name: 'String Weaver',     cost: 45000000,  desc: 'Multiverse Looms ×2' },
+    { id: 'all2',    icon: '🚀', name: 'Chrono Cascade',    cost: 150000000, desc: 'All output ×3' },
+  ];
+
+  const DM_TREE = [
+    { id: 'memory',   icon: '🧠', name: 'Stellar Memory',  base: 1, scale: 2, max: 5, desc: '+100% all output per level' },
+    { id: 'warp',     icon: '🌀', name: 'Warp Discount',   base: 2, scale: 2, max: 5, desc: '-8% generator costs per level' },
+    { id: 'magnet',   icon: '☄️', name: 'Meteor Magnet',   base: 2, scale: 2, max: 4, desc: 'Faster meteors & +25% reward/lvl' },
+    { id: 'dilation', icon: '🕰️', name: 'Time Dilation',   base: 3, scale: 2, max: 4, desc: '+3h offline cap & +25% rate/lvl' },
+    { id: 'autobuy',  icon: '🤖', name: 'Auto-Buyer',      base: 4, scale: 1, max: 1, desc: 'Unlocks automatic generator buying' },
+    { id: 'nova',     icon: '✦',  name: 'Nova Resonance',  base: 5, scale: 2, max: 5, desc: '+30% Dark Matter per Supernova/lvl' },
+    { id: 'oclock',   icon: '🔥', name: 'Perm. Overclock', base: 6, scale: 2, max: 3, desc: 'Overdrive +4s & +1× mult per lvl' },
+  ];
+
+  const ACHIEVEMENTS = [
+    { id: 't10',    icon: '👆', name: 'First Contact',     desc: 'Tap the core 10 times',            check: s => s.taps >= 10 },
+    { id: 't250',   icon: '⚡', name: 'Hyper Fingers',     desc: 'Tap the core 250 times',           check: s => s.taps >= 250 },
+    { id: 'e1k',    icon: '🔋', name: 'Spark Plug',        desc: 'Reach 1K total energy',            check: s => s.totalEnergy >= 1000 },
+    { id: 'e100k',  icon: '💡', name: 'Power Grid',        desc: 'Reach 100K total energy',          check: s => s.totalEnergy >= 100000 },
+    { id: 'e10m',   icon: '🌟', name: 'Starlight Empire',  desc: 'Reach 10M total energy',           check: s => s.totalEnergy >= 1e7 },
+    { id: 'e1b',    icon: '🌌', name: 'Galactic Core',     desc: 'Reach 1B total energy',            check: s => s.totalEnergy >= 1e9 },
+    { id: 'g10',    icon: '🛸', name: 'Swarm Leader',      desc: 'Own 10 Pulse Drones',              check: s => (s.gens.drone || 0) >= 10 },
+    { id: 'g100',   icon: '🏗️', name: 'Industrialist',     desc: 'Own 100 total generators',         check: s => Object.values(s.gens).reduce((a, b) => a + b, 0) >= 100 },
+    { id: 'od1',    icon: '🔥', name: 'Overheated',        desc: 'Trigger Overdrive 3 times',        check: s => s.overdrives >= 3 },
+    { id: 'm1',     icon: '☄️', name: 'Star Catcher',      desc: 'Catch 3 cosmic meteors',           check: s => s.meteors >= 3 },
+    { id: 's1',     icon: '✦',  name: 'Reborn',            desc: 'Trigger your first Supernova',     check: s => s.supernovas >= 1 },
+    { id: 's5',     icon: '👑', name: 'Eternal Architect', desc: 'Trigger 5 Supernovas',             check: s => s.supernovas >= 5 },
+  ];
+
+  const defaultState = () => ({
+    energy: 0,
+    runEnergy: 0,
+    totalEnergy: 0,
+    taps: 0,
+    meteors: 0,
+    overdrives: 0,
+    darkMatter: 0,
+    supernovas: 0,
+    gens: Object.fromEntries(GENERATORS.map(g => [g.id, 0])),
+    upgrades: {},
+    dmTree: {},
+    ach: {},
+    autoBuy: false,
+    sound: true,
+    lastSave: Date.now(),
+  });
+
+  let state = defaultState();
+  let activeTab = 'gen';
+  let buyMult = 1;
+  let overdriveCharge = 0;
+  let overdriveTimer = 0;
+  let frenzyTimer = 0;
+  let stormTimer = 0;
+  let comboVal = 0; // 0..150 -> x1.0 .. x2.5
+  let nextMeteorIn = 22 + Math.random() * 18;
+  let activeMeteorEl = null;
+  let meteorAnim = null;
+  let wipeArmed = false;
+  let wipeTimeout = null;
+  let audioCtx = null;
+
+  // DOM
+  const $ = id => document.getElementById(id);
+  const elEnergy = $('energy');
+  const elEps = $('eps');
+  const elTapVal = $('tapval');
+  const elDmCount = $('dm-count');
+  const elAchCount = $('ach-count');
+  const elBuffs = $('buffs');
+  const elCore = $('core');
+  const elCoreLabel = $('core-label');
+  const elCorePower = $('core-power');
+  const elOdLabel = $('od-label');
+  const elOdPct = $('od-pct');
+  const elOdFill = $('od-fill');
+  const elList = $('list');
+  const elBuyBar = $('buy-bar');
+  const elAutoBtn = $('auto-btn');
+  const elBuyHint = $('buy-hint');
+  const elToast = $('toast');
+  const elSoundBtn = $('sound-btn');
+  const elModalBg = $('modal-bg');
+  const elModalStats = $('modal-stats');
+  const elSaveBox = $('save-box');
+  const elWipeBtn = $('wipe-btn');
+  const canvas = $('fx');
+  const ctx = canvas.getContext('2d');
+
+  // Canvas DPI
+  let cw = 0, ch = 0;
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cw = window.innerWidth;
+    ch = window.innerHeight;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  // FX
+  const particles = [], floaters = [], rings = [];
+  function spawnTapFX(x, y, text, isCrit, isHot) {
+    const count = isCrit ? 16 : 7;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = (isCrit ? 135 : 75) + Math.random() * (isCrit ? 170 : 110);
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 35,
+        r: (isCrit ? 3.5 : 2.2) + Math.random() * 2,
+        life: 0.4 + Math.random() * 0.25,
+        maxLife: 0.65,
+        color: isCrit ? (i % 2 ? '#ffbe0b' : '#fff') : isHot ? (i % 2 ? '#ff3cac' : '#ffbe0b') : (i % 2 ? '#38f3ff' : '#a855f7'),
+      });
+    }
+    if (isCrit || isHot) rings.push({ x, y, r: 22, maxR: isCrit ? 115 : 80, life: 0.34, maxLife: 0.34, color: isCrit ? '#ffbe0b' : '#ff3cac' });
+    floaters.push({ x: x + (Math.random() - 0.5) * 28, y: y - 10, vy: isCrit ? -92 : -66, text, life: isCrit ? 0.92 : 0.7, maxLife: isCrit ? 0.92 : 0.7, color: isCrit ? '#ffbe0b' : isHot ? '#ff85d0' : '#fff', size: isCrit ? 22 : 15 });
+  }
+
+  function spawnBurstAtCore(color = '#38f3ff') {
+    const r = elCore.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    rings.push({ x, y, r: 36, maxR: 195, life: 0.52, maxLife: 0.52, color });
+    for (let i = 0; i < 28; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 120 + Math.random() * 250;
+      particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 2.8 + Math.random() * 3, life: 0.55 + Math.random() * 0.35, maxLife: 0.9, color: i % 2 ? color : '#fff' });
+    }
+  }
+
+  // Audio
+  function unlockAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  }
+  function beep(freq, dur = 0.06, vol = 0.038, type = 'triangle') {
+    if (!state.sound || !audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, now);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.24, now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o.stop(now + dur + 0.01);
+    } catch {}
+  }
+
+  // Toast
+  let toastTimer = null;
+  function toast(msg, ms = 2400) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => elToast.classList.remove('show'), ms);
+  }
+
+  // Formatting
+  const SUFFIX = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+  function fmt(n) {
+    if (!Number.isFinite(n)) return '0';
+    if (n < 0) return '-' + fmt(-n);
+    if (n < 1000) return n < 10 && n % 1 !== 0 ? n.toFixed(1) : Math.floor(n).toString();
+    const tier = Math.floor(Math.log10(n) / 3);
+    if (tier >= SUFFIX.length) return n.toExponential(2);
+    const val = n / Math.pow(1000, tier);
+    return (val >= 100 ? val.toFixed(0) : val >= 10 ? val.toFixed(1) : val.toFixed(2)) + SUFFIX[tier];
+  }
+
+  // Formulas
+  function getMilestoneMult(owned) {
+    let m = 1;
+    for (const t of MILESTONES) if (owned >= t) m *= 2;
+    return m;
+  }
+  function getMilestoneProgress(owned) {
+    let prev = 0;
+    for (const t of MILESTONES) {
+      if (owned < t) return { next: t, pct: ((owned - prev) / (t - prev)) * 100 };
+      prev = t;
+    }
+    return { next: null, pct: 100 };
+  }
+  function getAchCount() { return Object.keys(state.ach).length; }
+  function getODDuration() { return (state.upgrades.od1 ? 11 : 8) + (state.dmTree.oclock || 0) * 4; }
+  function getODMult() { return (state.upgrades.od1 ? 5 : 3) + (state.dmTree.oclock || 0); }
+  function getComboMult() { return 1 + Math.min(1.5, comboVal / 100); }
+
+  function getGlobalMult() {
+    let m = 1 + state.darkMatter * 0.25;
+    m *= 1 + (state.dmTree.memory || 0) * 1.0;
+    m *= 1 + getAchCount() * 0.05;
+    if (state.upgrades.all1) m *= 2;
+    if (state.upgrades.all2) m *= 3;
+    if (overdriveTimer > 0) m *= getODMult();
+    if (frenzyTimer > 0) m *= 5;
+    return m;
+  }
+
+  function getGenEpsSingle(g) {
+    const owned = state.gens[g.id] || 0;
+    let eps = g.baseEps * getMilestoneMult(owned);
+    const map = { drone: 'drone2', solar: 'solar2', plasma: 'plasma2', dyson: 'dyson2', neutron: 'neut2', well: 'well2', lattice: 'lat2', loom: 'loom2' };
+    if (state.upgrades[map[g.id]]) eps *= 2;
+    return eps;
+  }
+
+  function getBaseEps() {
+    let total = 0;
+    for (const g of GENERATORS) total += (state.gens[g.id] || 0) * getGenEpsSingle(g);
+    return total;
+  }
+
+  function getTotalEps() { return getBaseEps() * getGlobalMult(); }
+
+  function getTapPower() {
+    let p = 1;
+    if (state.upgrades.tap1) p *= 2;
+    if (state.upgrades.tap2) p *= 3;
+    const base = getBaseEps();
+    if (state.upgrades.syn1) p += base * 0.02;
+    if (state.upgrades.syn2) p += base * 0.05;
+    return p * getGlobalMult() * getComboMult();
+  }
+
+  function getCritChance() {
+    return (state.upgrades.crit1 ? 0.10 : 0) + (state.upgrades.crit2 ? 0.08 : 0) + (state.upgrades.crit3 ? 0.10 : 0) + (stormTimer > 0 ? 0.35 : 0);
+  }
+  function getCritMult() { return state.upgrades.crit3 ? 20 : state.upgrades.crit2 ? 10 : 5; }
+  function getDiscount() { return Math.pow(0.92, state.dmTree.warp || 0); }
+
+  function getPendingDM() {
+    if (state.runEnergy < PRESTIGE_BASE) return 0;
+    const bonus = 1 + (state.dmTree.nova || 0) * 0.30;
+    return Math.floor(Math.sqrt(state.runEnergy / PRESTIGE_BASE) * bonus);
+  }
+  function getNextDMEnergy() {
+    const bonus = 1 + (state.dmTree.nova || 0) * 0.30;
+    const next = getPendingDM() + 1;
+    return Math.pow(next / bonus, 2) * PRESTIGE_BASE;
+  }
+
+  function seriesCost(baseCost, owned, qty) {
+    if (qty <= 0) return 0;
+    return baseCost * getDiscount() * Math.pow(GROWTH, owned) * (Math.pow(GROWTH, qty) - 1) / (GROWTH - 1);
+  }
+  function getBuyPlan(g, overrideMult) {
+    const m = overrideMult !== undefined ? overrideMult : buyMult;
+    const owned = state.gens[g.id] || 0;
+    if (m === 'max') {
+      const first = seriesCost(g.baseCost, owned, 1);
+      if (state.energy < first) return { qty: 1, cost: first };
+      let n = Math.floor(Math.log(state.energy * (GROWTH - 1) / first + 1) / Math.log(GROWTH));
+      if (n < 1) n = 1;
+      while (n > 1 && seriesCost(g.baseCost, owned, n) > state.energy) n--;
+      while (seriesCost(g.baseCost, owned, n + 1) <= state.energy) n++;
+      return { qty: n, cost: seriesCost(g.baseCost, owned, n) };
+    }
+    return { qty: m, cost: seriesCost(g.baseCost, owned, m) };
+  }
+
+  function getDmNodeCost(node) {
+    const lvl = state.dmTree[node.id] || 0;
+    return node.base * Math.pow(node.scale, lvl);
+  }
+
+  function gainEnergy(amt) {
+    state.energy += amt;
+    state.runEnergy += amt;
+    state.totalEnergy += amt;
+  }
+
+  function checkAchievements() {
+    let unlockedAny = false;
+    for (const a of ACHIEVEMENTS) {
+      if (!state.ach[a.id] && a.check(state)) {
+        state.ach[a.id] = true;
+        unlockedAny = true;
+        toast(`🏆 ${a.name} (+5% all!)`, 2800);
+        beep(660, 0.14, 0.05);
+      }
+    }
+    if (unlockedAny && activeTab === 'ach') renderList();
+  }
+
+  // Meteors
+  function removeMeteor() {
+    if (activeMeteorEl) { activeMeteorEl.remove(); activeMeteorEl = null; }
+    meteorAnim = null;
+  }
+  function spawnMeteor() {
+    if (activeMeteorEl) return;
+    const isViolet = Math.random() < 0.42;
+    const el = document.createElement('button');
+    el.className = 'meteor' + (isViolet ? ' violet' : '');
+    el.textContent = isViolet ? '🔮' : '☄️';
+    const fromLeft = Math.random() < 0.5;
+    const yStart = 76 + Math.random() * (window.innerHeight * 0.25);
+    const xStart = fromLeft ? -62 : window.innerWidth + 10;
+    const vx = (fromLeft ? 1 : -1) * (58 + Math.random() * 24);
+    el.style.left = xStart + 'px';
+    el.style.top = yStart + 'px';
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      unlockAudio();
+      const mag = 1 + (state.dmTree.magnet || 0) * 0.25;
+      state.meteors++;
+      const r = Math.random();
+      let msg = '';
+      if (isViolet && r < 0.55) {
+        stormTimer = Math.max(stormTimer, 12);
+        msg = '🔮 CRIT STORM! +35% Crit (12s)';
+        spawnBurstAtCore('#c084fc');
+      } else if (r < 0.5) {
+        const gain = Math.max(25, getTotalEps() * 30 + getTapPower() * 20) * mag;
+        gainEnergy(gain);
+        msg = `☄️ SOLAR BURST! +${fmt(gain)}`;
+        spawnBurstAtCore('#ffbe0b');
+      } else {
+        frenzyTimer = Math.max(frenzyTimer, Math.round(14 * mag));
+        document.body.classList.add('frenzy');
+        msg = `🔥 ×5 FRENZY (${Math.round(14 * mag)}s)!`;
+        spawnBurstAtCore('#ffbe0b');
+      }
+      beep(740, 0.2, 0.06, 'sawtooth');
+      toast(msg, 2800);
+      removeMeteor();
+      checkAchievements();
+      updateHUD();
+    });
+    document.body.appendChild(el);
+    activeMeteorEl = el;
+    meteorAnim = { x: xStart, y: yStart, vx, t: 0 };
+  }
+
+  // Core Tap
+  elCore.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    unlockAudio();
+
+    comboVal = Math.min(150, comboVal + 9);
+    const isOD = overdriveTimer > 0;
+    const isCrit = Math.random() < getCritChance();
+    const gain = getTapPower() * (isCrit ? getCritMult() : 1);
+
+    gainEnergy(gain);
+    state.taps++;
+
+    if (!isOD) {
+      overdriveCharge = Math.min(100, overdriveCharge + (stormTimer > 0 ? 11 : 6.2));
+      if (overdriveCharge >= 100) {
+        overdriveTimer = getODDuration();
+        overdriveCharge = 100;
+        state.overdrives++;
+        document.body.classList.add('overdrive');
+        toast(`🔥 OVERDRIVE ×${getODMult()}!`);
+        spawnBurstAtCore('#ffbe0b');
+        beep(520, 0.22, 0.06, 'sawtooth');
+      }
+    }
+
+    elCore.classList.remove('pop');
+    void elCore.offsetWidth;
+    elCore.classList.add('pop');
+    setTimeout(() => elCore.classList.remove('pop'), 65);
+
+    const rect = elCore.getBoundingClientRect();
+    spawnTapFX(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, (isCrit ? 'CRIT +' : '+') + fmt(gain), isCrit, isOD || frenzyTimer > 0);
+    beep(isCrit ? 680 : (isOD ? 460 : 280 + comboVal * 1.4), isCrit ? 0.1 : 0.05, isCrit ? 0.055 : 0.03);
+    checkAchievements();
+    updateHUD();
+  });
+
+  // Purchases
+  function buyGenerator(id, overrideMult) {
+    const g = GENERATORS.find(x => x.id === id);
+    if (!g) return false;
+    const plan = getBuyPlan(g, overrideMult);
+    if (state.energy < plan.cost) return false;
+    const before = getMilestoneMult(state.gens[id] || 0);
+    state.energy -= plan.cost;
+    state.gens[id] = (state.gens[id] || 0) + plan.qty;
+    const after = getMilestoneMult(state.gens[id]);
+    if (overrideMult === undefined) {
+      unlockAudio();
+      if (after > before) {
+        toast(`⭐ ${g.name} MILESTONE ×2!`, 2600);
+        beep(640, 0.18, 0.055);
+      } else {
+        beep(420, 0.06, 0.035);
+      }
+    }
+    checkAchievements();
+    updateHUD();
+    updateGenCards();
+    return true;
+  }
+
+  function buyUpgrade(id) {
+    const u = UPGRADES.find(x => x.id === id);
+    if (!u || state.upgrades[id] || state.energy < u.cost) return;
+    unlockAudio();
+    state.energy -= u.cost;
+    state.upgrades[id] = true;
+    beep(580, 0.14, 0.05);
+    toast('✨ ' + u.name + ' unlocked!');
+    spawnBurstAtCore('#a855f7');
+    updateHUD();
+    renderList();
+  }
+
+  function buyDmNode(id) {
+    const n = DM_TREE.find(x => x.id === id);
+    if (!n) return;
+    const lvl = state.dmTree[id] || 0;
+    const cost = getDmNodeCost(n);
+    if (lvl >= n.max || state.darkMatter < cost) return;
+    unlockAudio();
+    state.darkMatter -= cost;
+    state.dmTree[id] = lvl + 1;
+    beep(700, 0.16, 0.055);
+    toast(`✦ ${n.name} Lv.${lvl + 1}!`);
+    updateAutoBtn();
+    updateHUD();
+    renderList();
+    save();
+  }
+
+  function doSupernova() {
+    const gain = getPendingDM();
+    if (gain <= 0) return;
+    unlockAudio();
+    state.darkMatter += gain;
+    state.supernovas++;
+    state.energy = 0;
+    state.runEnergy = 0;
+    for (const g of GENERATORS) state.gens[g.id] = 0;
+    state.upgrades = {};
+    overdriveCharge = 0;
+    overdriveTimer = 0;
+    frenzyTimer = 0;
+    stormTimer = 0;
+    comboVal = 0;
+    document.body.classList.remove('overdrive', 'frenzy');
+    spawnBurstAtCore('#ff3cac');
+    beep(660, 0.28, 0.07, 'sawtooth');
+    toast(`✦ SUPERNOVA! +${fmt(gain)} Dark Matter`, 3000);
+    checkAchievements();
+    renderList();
+    updateHUD();
+    save();
+  }
+
+  // Auto-buyer tick
+  let autoAcc = 0;
+  function runAutoBuyer(dt) {
+    if (!state.autoBuy || !(state.dmTree.autobuy >= 1)) return;
+    autoAcc += dt;
+    if (autoAcc < 0.45) return;
+    autoAcc = 0;
+    // Buy cheapest affordable single generator
+    let best = null, bestCost = Infinity;
+    for (const g of GENERATORS) {
+      const c = seriesCost(g.baseCost, state.gens[g.id] || 0, 1);
+      if (c <= state.energy && c < bestCost) { best = g; bestCost = c; }
+    }
+    if (best) buyGenerator(best.id, 1);
+  }
+
+  // UI Rendering
+  function updateAutoBtn() {
+    const unlocked = (state.dmTree.autobuy || 0) >= 1;
+    elAutoBtn.style.display = unlocked ? 'inline-block' : 'none';
+    elBuyHint.style.display = unlocked ? 'none' : 'inline';
+    elAutoBtn.textContent = state.autoBuy ? 'AUTO: ON' : 'AUTO: OFF';
+    elAutoBtn.classList.toggle('on', !!state.autoBuy);
+  }
+
+  function updateTabs() {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+    elBuyBar.style.display = activeTab === 'gen' ? 'flex' : 'none';
+    if (activeTab === 'gen') updateAutoBtn();
+  }
+
+  function renderList() {
+    elList.innerHTML = '';
+
+    if (activeTab === 'gen') {
+      for (const g of GENERATORS) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.gen = g.id;
+        card.innerHTML = `
+          <div class="card-info">
+            <div class="card-icon">${g.icon}</div>
+            <div class="card-text">
+              <div class="card-name">${g.name} <span class="count-badge" data-count="${g.id}">0</span> <span class="mult-badge" data-mm="${g.id}" style="display:none"></span></div>
+              <div class="card-desc" data-desc="${g.id}"></div>
+              <div class="ms-bar"><div class="ms-fill" data-ms="${g.id}"></div></div>
+            </div>
+          </div>
+          <button class="buy-btn" data-buy="${g.id}"></button>
+        `;
+        card.querySelector(`[data-buy="${g.id}"]`).addEventListener('click', () => buyGenerator(g.id));
+        elList.appendChild(card);
+      }
+      updateGenCards();
+      return;
+    }
+
+    if (activeTab === 'upg') {
+      const rem = UPGRADES.filter(u => !state.upgrades[u.id]);
+      if (rem.length === 0) {
+        elList.innerHTML = '<div class="empty-state">All upgrades bought! Supernova to push further ✦</div>';
+        return;
+      }
+      for (const u of rem) {
+        const can = state.energy >= u.cost;
+        const card = document.createElement('div');
+        card.className = 'card' + (can ? ' affordable' : '');
+        card.dataset.upg = u.id;
+        card.innerHTML = `
+          <div class="card-info">
+            <div class="card-icon">${u.icon}</div>
+            <div class="card-text">
+              <div class="card-name">${u.name}</div>
+              <div class="card-desc">${u.desc}</div>
+            </div>
+          </div>
+          <button class="buy-btn ${can ? 'can' : ''}" data-upg-btn="${u.id}">${fmt(u.cost)}<small>BUY</small></button>
+        `;
+        card.querySelector(`[data-upg-btn="${u.id}"]`).addEventListener('click', () => buyUpgrade(u.id));
+        elList.appendChild(card);
+      }
+      return;
+    }
+
+    if (activeTab === 'ach') {
+      const info = document.createElement('div');
+      info.className = 'section-lbl';
+      info.textContent = `Achievements: ${getAchCount()}/${ACHIEVEMENTS.length} (+${getAchCount() * 5}% all output)`;
+      elList.appendChild(info);
+      for (const a of ACHIEVEMENTS) {
+        const got = !!state.ach[a.id];
+        const card = document.createElement('div');
+        card.className = 'card' + (got ? ' done' : '');
+        card.innerHTML = `
+          <div class="card-info">
+            <div class="card-icon">${got ? a.icon : '🔒'}</div>
+            <div class="card-text">
+              <div class="card-name">${a.name}</div>
+              <div class="card-desc">${a.desc}</div>
+            </div>
+          </div>
+          <span class="count-badge" style="${got ? 'background:rgba(52,211,153,0.2);color:#a7f3d0' : 'opacity:0.5'}">${got ? '+5%' : 'LOCKED'}</span>
+        `;
+        elList.appendChild(card);
+      }
+      return;
+    }
+
+    if (activeTab === 'pre') {
+      const pending = getPendingDM();
+      const box = document.createElement('div');
+      box.className = 'prestige-hero';
+      box.innerHTML = `
+        <div class="prestige-title">✦ SUPERNOVA RESET</div>
+        <div class="prestige-sub">Collapse your core for <strong>Dark Matter</strong>. Unspent DM grants <strong>+25% each</strong>, or spend it on permanent upgrades below.</div>
+        <div class="prestige-stats">
+          <div class="p-box"><div class="lbl">Your DM</div><div class="val" id="p-cur">${fmt(state.darkMatter)}</div></div>
+          <div class="p-box"><div class="lbl">Pending</div><div class="val" id="p-pend">+${fmt(pending)}</div></div>
+          <div class="p-box"><div class="lbl">Novas</div><div class="val">${state.supernovas}</div></div>
+        </div>
+        <button class="nova-btn ${pending > 0 ? 'ready' : ''}" id="nova-go"></button>
+      `;
+      elList.appendChild(box);
+      box.querySelector('#nova-go').addEventListener('click', doSupernova);
+      updatePrestigeCard();
+
+      const lbl = document.createElement('div');
+      lbl.className = 'section-lbl';
+      lbl.textContent = 'Permanent Dark Matter Tree';
+      elList.appendChild(lbl);
+
+      for (const n of DM_TREE) {
+        const lvl = state.dmTree[n.id] || 0;
+        const maxed = lvl >= n.max;
+        const cost = getDmNodeCost(n);
+        const can = !maxed && state.darkMatter >= cost;
+        const card = document.createElement('div');
+        card.className = 'card' + (maxed ? ' done' : can ? ' affordable' : '');
+        card.innerHTML = `
+          <div class="card-info">
+            <div class="card-icon">${n.icon}</div>
+            <div class="card-text">
+              <div class="card-name">${n.name} <span class="count-badge">${lvl}/${n.max}</span></div>
+              <div class="card-desc">${n.desc}</div>
+            </div>
+          </div>
+          <button class="buy-btn ${can ? 'dm-can' : ''}" data-dm="${n.id}" ${maxed ? 'disabled' : ''}>
+            ${maxed ? 'MAX' : `${fmt(cost)} DM<small>UPGRADE</small>`}
+          </button>
+        `;
+        if (!maxed) card.querySelector(`[data-dm="${n.id}"]`).addEventListener('click', () => buyDmNode(n.id));
+        elList.appendChild(card);
+      }
+    }
+  }
+
+  function updateGenCards() {
+    if (activeTab !== 'gen') return;
+    for (const g of GENERATORS) {
+      const card = elList.querySelector(`[data-gen="${g.id}"]`);
+      if (!card) continue;
+      const owned = state.gens[g.id] || 0;
+      const plan = getBuyPlan(g);
+      const can = state.energy >= plan.cost;
+      const each = getGenEpsSingle(g) * getGlobalMult();
+      const mm = getMilestoneMult(owned);
+      const ms = getMilestoneProgress(owned);
+
+      card.classList.toggle('affordable', can);
+      card.querySelector(`[data-count="${g.id}"]`).textContent = owned;
+      const mmEl = card.querySelector(`[data-mm="${g.id}"]`);
+      if (mm > 1) { mmEl.style.display = 'inline'; mmEl.textContent = '×' + mm; } else { mmEl.style.display = 'none'; }
+      card.querySelector(`[data-desc="${g.id}"]`).textContent = `+${fmt(each)}/s each • ${ms.next ? `next ×2 @ ${ms.next}` : 'MAXED'}`;
+      card.querySelector(`[data-ms="${g.id}"]`).style.width = Math.min(100, ms.pct) + '%';
+
+      const btn = card.querySelector(`[data-buy="${g.id}"]`);
+      btn.classList.toggle('can', can);
+      btn.innerHTML = `${fmt(plan.cost)}<small>BUY ×${plan.qty}</small>`;
+    }
+  }
+
+  function updateUpgradeCards() {
+    if (activeTab !== 'upg') return;
+    for (const u of UPGRADES) {
+      if (state.upgrades[u.id]) continue;
+      const card = elList.querySelector(`[data-upg="${u.id}"]`);
+      if (!card) continue;
+      const can = state.energy >= u.cost;
+      card.classList.toggle('affordable', can);
+      card.querySelector(`[data-upg-btn="${u.id}"]`).classList.toggle('can', can);
+    }
+  }
+
+  function updatePrestigeCard() {
+    if (activeTab !== 'pre') return;
+    const pending = getPendingDM();
+    const btn = $('nova-go');
+    if (!btn) return;
+    $('p-pend').textContent = '+' + fmt(pending);
+    $('p-cur').textContent = fmt(state.darkMatter);
+    btn.classList.toggle('ready', pending > 0);
+    btn.textContent = pending > 0
+      ? `IGNITE SUPERNOVA (+${fmt(pending)} DM)`
+      : `Need ${fmt(Math.max(0, getNextDMEnergy() - state.runEnergy))} more run energy`;
+  }
+
+  function updateHUD() {
+    elEnergy.textContent = fmt(state.energy);
+    elEps.textContent = fmt(getTotalEps());
+    const tap = getTapPower();
+    elTapVal.textContent = fmt(tap);
+    elCorePower.textContent = '+' + fmt(tap);
+    elDmCount.textContent = fmt(state.darkMatter);
+    elAchCount.textContent = `${getAchCount()}/${ACHIEVEMENTS.length}`;
+
+    // Buff pills
+    const pills = [];
+    if (comboVal > 8) pills.push(`<span class="buff-pill combo">COMBO ×${getComboMult().toFixed(2)}</span>`);
+    if (frenzyTimer > 0) pills.push(`<span class="buff-pill">×5 FRENZY ${frenzyTimer.toFixed(0)}s</span>`);
+    if (stormTimer > 0) pills.push(`<span class="buff-pill storm">CRIT STORM ${stormTimer.toFixed(0)}s</span>`);
+    elBuffs.innerHTML = pills.join('');
+
+    if (overdriveTimer > 0) {
+      elCoreLabel.textContent = `OVERDRIVE ×${getODMult()}`;
+      elOdLabel.textContent = `OVERDRIVE ${overdriveTimer.toFixed(1)}s`;
+      elOdPct.textContent = `×${getODMult()} BOOST`;
+      elOdFill.style.width = Math.max(0, (overdriveTimer / getODDuration()) * 100) + '%';
+    } else {
+      elCoreLabel.textContent = 'TAP CORE';
+      elOdLabel.textContent = 'OVERDRIVE';
+      elOdPct.textContent = Math.floor(overdriveCharge) + '%';
+      elOdFill.style.width = overdriveCharge + '%';
+    }
+
+    $('dot-gen').classList.toggle('show', GENERATORS.some(g => state.energy >= getBuyPlan(g).cost));
+    $('dot-upg').classList.toggle('show', UPGRADES.some(u => !state.upgrades[u.id] && state.energy >= u.cost));
+    $('dot-pre').classList.toggle('show', getPendingDM() > 0 || DM_TREE.some(n => (state.dmTree[n.id] || 0) < n.max && state.darkMatter >= getDmNodeCost(n)));
+  }
+
+  // Controls
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.dataset.tab;
+      updateTabs();
+      renderList();
+    });
+  });
+
+  document.querySelectorAll('.mult-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      buyMult = btn.dataset.mult === 'max' ? 'max' : Number(btn.dataset.mult);
+      document.querySelectorAll('.mult-btn').forEach(b => b.classList.toggle('active', b === btn));
+      updateGenCards();
+    });
+  });
+
+  elAutoBtn.addEventListener('click', () => {
+    state.autoBuy = !state.autoBuy;
+    updateAutoBtn();
+    save();
+  });
+
+  elSoundBtn.addEventListener('click', () => {
+    state.sound = !state.sound;
+    elSoundBtn.textContent = state.sound ? '🔊' : '🔇';
+    unlockAudio();
+    if (state.sound) beep(440, 0.06, 0.04);
+    save();
+  });
+
+  // Settings modal
+  $('settings-btn').addEventListener('click', () => {
+    elModalStats.innerHTML =
+      `Run Energy: <strong>${fmt(state.runEnergy)}</strong><br>` +
+      `Total Energy Ever: <strong>${fmt(state.totalEnergy)}</strong><br>` +
+      `Total Taps: <strong>${fmt(state.taps)}</strong> • Meteors: <strong>${state.meteors}</strong><br>` +
+      `Crit Chance: <strong>${Math.round(getCritChance() * 100)}%</strong> (×${getCritMult()})<br>` +
+      `Global Mult: <strong>×${fmt(getGlobalMult())}</strong>`;
+    elSaveBox.value = '';
+    elModalBg.classList.add('open');
+  });
+  $('close-modal').addEventListener('click', () => elModalBg.classList.remove('open'));
+  elModalBg.addEventListener('click', (e) => { if (e.target === elModalBg) elModalBg.classList.remove('open'); });
+
+  $('export-btn').addEventListener('click', () => {
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+    elSaveBox.value = code;
+    elSaveBox.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => toast('Save copied!')).catch(() => toast('Select & copy code'));
+    } else toast('Select & copy code');
+  });
+
+  $('import-btn').addEventListener('click', () => {
+    try {
+      const parsed = JSON.parse(decodeURIComponent(escape(atob(elSaveBox.value.trim()))));
+      if (typeof parsed !== 'object' || parsed === null) throw new Error();
+      state = Object.assign(defaultState(), parsed);
+      state.gens = Object.assign(defaultState().gens, parsed.gens || {});
+      state.upgrades = parsed.upgrades || {};
+      state.dmTree = parsed.dmTree || {};
+      state.ach = parsed.ach || {};
+      save();
+      elSoundBtn.textContent = state.sound ? '🔊' : '🔇';
+      updateTabs(); renderList(); updateHUD();
+      elModalBg.classList.remove('open');
+      toast('Save imported!');
+    } catch {
+      toast('Invalid save code');
+    }
+  });
+
+  elWipeBtn.addEventListener('click', () => {
+    if (!wipeArmed) {
+      wipeArmed = true;
+      elWipeBtn.textContent = 'Tap Again to Confirm Wipe';
+      clearTimeout(wipeTimeout);
+      wipeTimeout = setTimeout(() => { wipeArmed = false; elWipeBtn.textContent = 'Reset All Progress'; }, 3000);
+      return;
+    }
+    wipeArmed = false;
+    elWipeBtn.textContent = 'Reset All Progress';
+    state = defaultState();
+    overdriveCharge = 0; overdriveTimer = 0; frenzyTimer = 0; stormTimer = 0; comboVal = 0;
+    document.body.classList.remove('overdrive', 'frenzy');
+    try { localStorage.removeItem(SAVE_KEY); } catch {}
+    elModalBg.classList.remove('open');
+    activeTab = 'gen'; updateTabs(); renderList(); updateHUD();
+    toast('Progress wiped');
+  });
+
+  // Save / Load / Offline
+  function save() {
+    try {
+      state.lastSave = Date.now();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch {}
+  }
+
+  function applyOffline(nowMs) {
+    const dil = state.dmTree.dilation || 0;
+    const capSec = (12 + dil * 3) * 3600;
+    const dtSec = Math.min((nowMs - (state.lastSave || nowMs)) / 1000, capSec);
+    if (dtSec >= 12) {
+      const rate = 1 + dil * 0.25;
+      const base = getBaseEps() * (1 + state.darkMatter * 0.25) * (1 + (state.dmTree.memory || 0)) * (1 + getAchCount() * 0.05) * (state.upgrades.all1 ? 2 : 1) * (state.upgrades.all2 ? 3 : 1);
+      const earned = base * dtSec * rate;
+      if (earned >= 1) {
+        gainEnergy(earned);
+        toast(`🌙 Offline: +${fmt(earned)} energy`, 3600);
+      }
+    }
+    state.lastSave = nowMs;
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = Object.assign(defaultState(), parsed);
+        state.gens = Object.assign(defaultState().gens, parsed.gens || {});
+        state.upgrades = parsed.upgrades || {};
+        state.dmTree = parsed.dmTree || {};
+        state.ach = parsed.ach || {};
+        applyOffline(Date.now());
+      }
+    } catch {}
+    elSoundBtn.textContent = state.sound ? '🔊' : '🔇';
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') save();
+    else { applyOffline(Date.now()); updateHUD(); renderList(); }
+  });
+  window.addEventListener('pagehide', save);
+  setInterval(save, 5000);
+
+  // Main loop (120Hz FX + throttled DOM)
+  let lastT = performance.now(), uiAcc = 0, achAcc = 0;
+  function frame(now) {
+    const dt = Math.min((now - lastT) / 1000, 0.2);
+    lastT = now;
+
+    const eps = getTotalEps();
+    if (eps > 0) gainEnergy(eps * dt);
+
+    if (comboVal > 0) comboVal = Math.max(0, comboVal - 22 * dt);
+
+    if (overdriveTimer > 0) {
+      overdriveTimer -= dt;
+      if (overdriveTimer <= 0) { overdriveTimer = 0; overdriveCharge = 0; document.body.classList.remove('overdrive'); }
+    } else if (overdriveCharge > 0) {
+      overdriveCharge = Math.max(0, overdriveCharge - 8.5 * dt);
+    }
+
+    if (frenzyTimer > 0) {
+      frenzyTimer -= dt;
+      if (frenzyTimer <= 0) { frenzyTimer = 0; document.body.classList.remove('frenzy'); }
+    }
+    if (stormTimer > 0) stormTimer = Math.max(0, stormTimer - dt);
+
+    // Meteor timer & drift
+    nextMeteorIn -= dt;
+    if (nextMeteorIn <= 0 && !activeMeteorEl) {
+      spawnMeteor();
+      const speed = 1 - (state.dmTree.magnet || 0) * 0.14;
+      nextMeteorIn = (34 + Math.random() * 28) * speed;
+    }
+    if (activeMeteorEl && meteorAnim) {
+      meteorAnim.t += dt;
+      meteorAnim.x += meteorAnim.vx * dt;
+      const y = meteorAnim.y + Math.sin(meteorAnim.t * 2.2) * 18;
+      activeMeteorEl.style.left = meteorAnim.x + 'px';
+      activeMeteorEl.style.top = y + 'px';
+      if (meteorAnim.x < -80 || meteorAnim.x > window.innerWidth + 80) removeMeteor();
+    }
+
+    runAutoBuyer(dt);
+
+    // Canvas FX
+    ctx.clearRect(0, 0, cw, ch);
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const rg = rings[i]; rg.life -= dt;
+      if (rg.life <= 0) { rings.splice(i, 1); continue; }
+      const p = 1 - rg.life / rg.maxLife;
+      ctx.save(); ctx.globalAlpha = (1 - p) * 0.7; ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 3 * (1 - p) + 0.5;
+      ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r + (rg.maxR - rg.r) * p, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i]; p.life -= dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt;
+      ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = floaters.length - 1; i >= 0; i--) {
+      const f = floaters[i]; f.life -= dt;
+      if (f.life <= 0) { floaters.splice(i, 1); continue; }
+      f.y += f.vy * dt; f.vy *= 0.94;
+      ctx.save(); ctx.globalAlpha = Math.min(1, (f.life / f.maxLife) * 1.4);
+      ctx.font = `800 ${f.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillText(f.text, f.x, f.y + 1.5);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); ctx.restore();
+    }
+
+    uiAcc += dt;
+    if (uiAcc >= 0.085) {
+      uiAcc = 0;
+      updateHUD();
+      if (activeTab === 'gen') updateGenCards();
+      else if (activeTab === 'upg') updateUpgradeCards();
+      else if (activeTab === 'pre') updatePrestigeCard();
+    }
+    achAcc += dt;
+    if (achAcc >= 1.0) { achAcc = 0; checkAchievements(); }
+
+    requestAnimationFrame(frame);
+  }
+
+  load();
+  updateTabs();
+  renderList();
+  updateHUD();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
