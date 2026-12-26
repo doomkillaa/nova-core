@@ -1,4 +1,4 @@
-const CACHE = 'button-sim-v2';
+const CACHE = 'titan-lift-v1';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {
