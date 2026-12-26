@@ -1,4 +1,4 @@
-const CACHE = 'button-sim-v1';
+const CACHE = 'button-sim-v2';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {
