@@ -1,4 +1,4 @@
-const CACHE = 'nova-core-v2';
+const CACHE = 'button-sim-v1';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {
